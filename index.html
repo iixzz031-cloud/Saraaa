@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جدول المواد الدراسية التفاعلي</title>
+    <!-- استيراد خط Tajawal و Cairo من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- استيراد مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- استيراد أيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        // إعدادات Tailwind لدعم الوضع الليلي والخطوط
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'Cairo', 'sans-serif'],
+                        heading: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            pink: '#fce7f3',
+                            pinkBorder: '#f472b6',
+                            pinkText: '#9d174d',
+                            purple: '#f3e8ff',
+                            purpleBorder: '#c084fc',
+                            purpleText: '#6b21a8',
+                            sky: '#e0f2fe',
+                            skyBorder: '#38bdf8',
+                            skyText: '#075985',
+                            mint: '#d1fae5',
+                            mintBorder: '#34d399',
+                            mintText: '#065f46',
+                            amber: '#fef3c7',
+                            amberBorder: '#fbbf24',
+                            amberText: '#92400e',
+                            indigo: '#e0e7ff',
+                            indigoBorder: '#818cf8',
+                            indigoText: '#3730a3'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* تنسيقات إضافية مخصصة */
+        body {
+            font-family: 'Tajawal', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Cairo', sans-serif;
+        }
+
+        /* شريط تمرير أنيق */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+
+        /* تأثيرات بطاقة المادة */
+        .course-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .course-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.08);
+        }
+
+        /* تنسيقات خاصة بالطباعة (Print-Friendly CSS) */
+        @media print {
+            @page {
+                size: landscape;
+                margin: 10mm;
+            }
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .schedule-container {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                overflow: visible !important;
+            }
+            .day-column {
+                border-color: #cbd5e1 !important;
+                background-color: #ffffff !important;
+                min-height: auto !important;
+            }
+            .course-card {
+                break-inside: avoid;
+                box-shadow: none !important;
+                border-width: 1.5px !important;
+                margin-bottom: 8px !important;
+            }
+            .today-badge {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- ترويسة خاصة بالطباعة فقط -->
+    <div class="hidden print-only text-center mb-6 border-b-2 border-slate-300 pb-4">
+        <h1 class="text-2xl font-bold text-slate-900">الجدول الدراسي الأسبوعي</h1>
+        <p class="text-sm text-slate-600 mt-1" id="printDateSubtitle"></p>
+    </div>
+
+    <!-- الشريط العلوي (Header) -->
+    <header class="no-print sticky top-0 z-30 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                
+                <!-- العنوان والشعار -->
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-500 via-pink-500 to-sky-400 flex items-center justify-center text-white shadow-md shadow-purple-500/20">
+                        <i data-lucide="calendar-heart" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-l from-purple-600 to-pink-600 dark:from-purple-400 dark:to-pink-400 bg-clip-text text-transparent">
+                            جدولي الدراسي
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                            <span id="currentDayDisplay" class="font-medium text-purple-600 dark:text-purple-400"></span>
+                            <span>•</span>
+                            <span id="totalCoursesCount">0 مواد مسجلة</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- أدوات التحكم والبحث -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- شريط البحث السريع -->
+                    <div class="relative flex-grow sm:flex-grow-0 sm:w-64">
+                        <i data-lucide="search" class="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="searchInput" placeholder="ابحث عن مادة، قاعة، أستاذة..." 
+                            class="w-full pr-10 pl-4 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-700/70 border border-transparent focus:border-purple-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none transition-all">
+                        <button id="clearSearchBtn" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- زر إضافة مادة -->
+                    <button onclick="openCourseModal()" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-purple-600 to-pink-500 hover:from-purple-700 hover:to-pink-600 text-white font-medium text-sm shadow-md shadow-purple-500/25 transition-all active:scale-95">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>إضافة مادة</span>
+                    </button>
+
+                    <!-- زر الطباعة -->
+                    <button onclick="printSchedule()" title="طباعة الجدول" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- زر استعادة البيانات الافتراضية -->
+                    <button onclick="openResetModal()" title="استعادة الجدول الافتراضي" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- زر الوضع الليلي / النهاري -->
+                    <button id="themeToggleBtn" onclick="toggleTheme()" title="تبديل المظهر" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 transition-colors">
+                        <i data-lucide="moon" id="themeIcon" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- شريط تصفية الأيام السريع للهواتف والأجهزة اللوحية -->
+            <div class="flex items-center gap-2 mt-4 overflow-x-auto pb-1 lg:hidden" id="mobileDayFilters">
+                <button onclick="filterByDay('all')" data-day="all" class="day-filter-btn active px-3.5 py-1.5 rounded-full text-xs font-medium bg-purple-600 text-white whitespace-nowrap transition-all">
+                    كل الأسبوع
+                </button>
+                <button onclick="filterByDay('الأحد')" data-day="الأحد" class="day-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 whitespace-nowrap transition-all">
+                    الأحد
+                </button>
+                <button onclick="filterByDay('الإثنين')" data-day="الإثنين" class="day-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 whitespace-nowrap transition-all">
+                    الإثنين
+                </button>
+                <button onclick="filterByDay('الثلاثاء')" data-day="الثلاثاء" class="day-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 whitespace-nowrap transition-all">
+                    الثلاثاء
+                </button>
+                <button onclick="filterByDay('الأربعاء')" data-day="الأربعاء" class="day-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 whitespace-nowrap transition-all">
+                    الأربعاء
+                </button>
+                <button onclick="filterByDay('الخميس')" data-day="الخميس" class="day-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 whitespace-nowrap transition-all">
+                    الخميس
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي: شبكة الجدول الأسبوعي -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- تلميح سريع للمستخدم -->
+        <div class="no-print mb-5 flex items-center justify-between bg-purple-50/80 dark:bg-purple-900/20 border border-purple-200/60 dark:border-purple-800/50 rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-purple-800 dark:text-purple-300">
+            <div class="flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-purple-500 shrink-0"></i>
+                <span>انقري على أي مادة لتعديل تفاصيلها أو حذفها. يتم حفظ جميع التغييرات تلقائياً في متصفحك.</span>
+            </div>
+            <div class="hidden sm:flex items-center gap-3 text-xs">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> فيزياء</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> رياضيات</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span> خوارزميات</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span> تجميع حاسب</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-pink-400"></span> إنجليزي</span>
+            </div>
+        </div>
+
+        <!-- شبكة الأيام (من الأحد إلى الخميس) -->
+        <div id="scheduleGrid" class="schedule-container grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- سيتم توليد الأعمدة والبطاقات ديناميكياً عبر JavaScript -->
+        </div>
+
+        <!-- رسالة في حال عدم وجود نتائج للبحث -->
+        <div id="emptySearchState" class="hidden text-center py-16">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+                <i data-lucide="search-x" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-700 dark:text-slate-200">لا توجد مواد مطابقة لبحثك</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">جربي البحث بكلمة أخرى أو امسحي شريط البحث لعرض كامل الجدول.</p>
+        </div>
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="no-print py-4 text-center text-xs text-slate-400 dark:text-slate-500 border-t border-slate-200/60 dark:border-slate-800">
+        الفصل الدراسي الأول • الجدول الأكاديمي الشخصي
+    </footer>
+
+    <!-- =====================================================================
+         نافذة إضافة / تعديل مادة (Modal)
+    ====================================================================== -->
+    <div id="courseModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm transition-opacity">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 dark:border-slate-700 transform transition-all scale-95 opacity-0" id="courseModalContent">
+            
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-700">
+                <h2 id="modalTitle" class="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                    </span>
+                    <span>إضافة مادة جديدة</span>
+                </h2>
+                <button onclick="closeCourseModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="courseForm" onsubmit="saveCourse(event)" class="mt-4 space-y-4">
+                <input type="hidden" id="courseId">
+
+                <!-- اسم المادة ورمزها -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">اسم المادة *</label>
+                        <input type="text" id="courseName" required placeholder="مثال: إنجليزي ١٠١"
+                            class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 focus:border-purple-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">رمز المادة</label>
+                        <input type="text" id="courseCode" placeholder="ENG 101" dir="ltr"
+                            class="w-full px-3.5 py-2.5 text-sm text-right rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 focus:border-purple-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- اليوم والقاعة -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">اليوم *</label>
+                        <select id="courseDay" required
+                            class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 focus:border-purple-500 focus:outline-none">
+                            <option value="الأحد">الأحد</option>
+                            <option value="الإثنين">الإثنين</option>
+                            <option value="الثلاثاء">الثلاثاء</option>
+                            <option value="الأربعاء">الأربعاء</option>
+                            <option value="الخميس">الخميس</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">القاعة / المبنى</label>
+                        <input type="text" id="courseRoom" placeholder="مثال: مبنى ٣ - قاعة ٢٠٤"
+                            class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 focus:border-purple-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- وقت البداية والنهاية -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">وقت البداية *</label>
+                        <input type="time" id="courseStartTime" required
+                            class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 focus:border-purple-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">وقت النهاية *</label>
+                        <input type="time" id="courseEndTime" required
+                            class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 focus:border-purple-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- اسم الأستاذة -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">اسم الأستاذة / المحاضرة</label>
+                    <input type="text" id="courseInstructor" placeholder="مثال: أ. سارة المنصور"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 focus:border-purple-500 focus:outline-none">
+                </div>
+
+                <!-- اختيار لون البطاقة -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">لون البطاقة</label>
+                    <div class="flex items-center gap-3" id="colorPickerGroup">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="courseColor" value="pink" class="sr-only peer" checked>
+                            <span class="w-8 h-8 rounded-full bg-pink-200 border-2 border-pink-400 flex items-center justify-center peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-pink-500 dark:peer-checked:ring-offset-slate-800 transition-all">
+                                <i data-lucide="check" class="w-4 h-4 text-pink-700 opacity-0 peer-checked:opacity-100"></i>
+                            </span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="courseColor" value="purple" class="sr-only peer">
+                            <span class="w-8 h-8 rounded-full bg-purple-200 border-2 border-purple-400 flex items-center justify-center peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-purple-500 dark:peer-checked:ring-offset-slate-800 transition-all"></span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="courseColor" value="sky" class="sr-only peer">
+                            <span class="w-8 h-8 rounded-full bg-sky-200 border-2 border-sky-400 flex items-center justify-center peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-sky-500 dark:peer-checked:ring-offset-slate-800 transition-all"></span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="courseColor" value="mint" class="sr-only peer">
+                            <span class="w-8 h-8 rounded-full bg-emerald-200 border-2 border-emerald-400 flex items-center justify-center peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-emerald-500 dark:peer-checked:ring-offset-slate-800 transition-all"></span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="courseColor" value="amber" class="sr-only peer">
+                            <span class="w-8 h-8 rounded-full bg-amber-200 border-2 border-amber-400 flex items-center justify-center peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-amber-500 dark:peer-checked:ring-offset-slate-800 transition-all"></span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="courseColor" value="indigo" class="sr-only peer">
+                            <span class="w-8 h-8 rounded-full bg-indigo-200 border-2 border-indigo-400 flex items-center justify-center peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-indigo-500 dark:peer-checked:ring-offset-slate-800 transition-all"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- رسالة خطأ في حال كان وقت النهاية قبل البداية -->
+                <div id="formErrorMsg" class="hidden text-xs text-red-500 bg-red-50 dark:bg-red-900/30 p-2.5 rounded-xl border border-red-200 dark:border-red-800"></div>
+
+                <!-- أزرار الحفظ والحذف -->
+                <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-700 gap-2">
+                    <button type="button" id="deleteCourseBtn" onclick="deleteCurrentCourse()" class="hidden px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 text-sm font-medium transition-colors flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>حذف</span>
+                    </button>
+                    <div class="flex items-center gap-2 mr-auto">
+                        <button type="button" onclick="closeCourseModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors">
+                            إلغاء
+                        </button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-l from-purple-600 to-pink-500 hover:from-purple-700 hover:to-pink-600 text-white text-sm font-bold shadow-md shadow-purple-500/25 transition-all">
+                            حفظ المادة
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         نافذة تأكيد استعادة البيانات الافتراضية (بدلاً من confirm)
+    ====================================================================== -->
+    <div id="resetModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 dark:border-slate-700 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 mx-auto mb-4 flex items-center justify-center">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 dark:text-white">استعادة الجدول الافتراضي؟</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">سيتم استبدال جميع المواد الحالية بالجدول التجريبي الافتراضي. هل ترغبين بالمتابعة؟</p>
+            <div class="flex items-center justify-center gap-3 mt-6">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors">
+                    إلغاء
+                </button>
+                <button onclick="confirmResetData()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-md shadow-amber-500/25 transition-colors">
+                    نعم، استعادة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار منبثق (Toast Notification) -->
+    <div id="toast" class="no-print fixed bottom-5 left-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+            <span id="toastMessage">تم الحفظ بنجاح</span>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // 1. البيانات الافتراضية والإعدادات الأساسية
+        // =====================================================================
+        const DAYS_OF_WEEK = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+        const STORAGE_KEY = 'arabic_class_schedule_v2';
+        const THEME_KEY = 'arabic_schedule_theme';
+
+        // توزيع المواد الخمس المطلوبة بشكل مرتب ومتوازن على أيام الأسبوع
+        const DEFAULT_COURSES = [
+            // يوم الأحد
+            {
+                id: 'c1',
+                name: 'فيزياء عامة',
+                code: 'PHYS 101',
+                day: 'الأحد',
+                startTime: '08:00',
+                endTime: '09:50',
+                room: 'مبنى العلوم - قاعة ٢٠١',
+                instructor: 'د. ريم السالم',
+                color: 'sky'
+            },
+            {
+                id: 'c2',
+                name: 'رياضيات',
+                code: 'MATH 101',
+                day: 'الأحد',
+                startTime: '10:00',
+                endTime: '11:50',
+                room: 'مبنى العلوم - قاعة ١٠٥',
+                instructor: 'أ. سلمى الحربي',
+                color: 'amber'
+            },
+            // يوم الإثنين
+            {
+                id: 'c3',
+                name: 'خوارزميات والمنطق',
+                code: 'CS 201',
+                day: 'الإثنين',
+                startTime: '08:00',
+                endTime: '09:50',
+                room: 'مبنى الحاسب - قاعة ٣٠٢',
+                instructor: 'د. أمل الغامدي',
+                color: 'indigo'
+            },
+            {
+                id: 'c4',
+                name: 'تجميع حاسب',
+                code: 'COMP 112',
+                day: 'الإثنين',
+                startTime: '10:00',
+                endTime: '12:50',
+                room: 'معمل الصيانة - مبنى ٤',
+                instructor: 'م. سارة القحطاني',
+                color: 'purple'
+            },
+            // يوم الثلاثاء
+            {
+                id: 'c5',
+                name: 'إنجليزي',
+                code: 'ENG 101',
+                day: 'الثلاثاء',
+                startTime: '08:00',
+                endTime: '09:50',
+                room: 'مبنى اللغات - قاعة ١٠٢',
+                instructor: 'أ. نورة العتيبي',
+                color: 'pink'
+            },
+            {
+                id: 'c6',
+                name: 'رياضيات',
+                code: 'MATH 101',
+                day: 'الثلاثاء',
+                startTime: '10:00',
+                endTime: '11:50',
+                room: 'مبنى العلوم - قاعة ١٠٥',
+                instructor: 'أ. سلمى الحربي',
+                color: 'amber'
+            },
+            // يوم الأربعاء
+            {
+                id: 'c7',
+                name: 'فيزياء (عملي)',
+                code: 'PHYS 101L',
+                day: 'الأربعاء',
+                startTime: '08:30',
+                endTime: '10:20',
+                room: 'مختبر الفيزياء - مبنى ٢',
+                instructor: 'أ. لمى الدوسري',
+                color: 'sky'
+            },
+            {
+                id: 'c8',
+                name: 'خوارزميات والمنطق',
+                code: 'CS 201',
+                day: 'الأربعاء',
+                startTime: '10:30',
+                endTime: '12:20',
+                room: 'معمل البرمجة ١',
+                instructor: 'د. أمل الغامدي',
+                color: 'indigo'
+            },
+            // يوم الخميس
+            {
+                id: 'c9',
+                name: 'تجميع حاسب (عملي)',
+                code: 'COMP 112L',
+                day: 'الخميس',
+                startTime: '08:00',
+                endTime: '09:50',
+                room: 'معمل الصيانة - مبنى ٤',
+                instructor: 'م. سارة القحطاني',
+                color: 'purple'
+            },
+            {
+                id: 'c10',
+                name: 'إنجليزي',
+                code: 'ENG 101',
+                day: 'الخميس',
+                startTime: '10:00',
+                endTime: '11:50',
+                room: 'مبنى اللغات - قاعة ١٠٢',
+                instructor: 'أ. نورة العتيبي',
+                color: 'pink'
+            }
+        ];
+
+        // خريطة الألوان المتناسقة للوضعين النهاري والليلي
+        const COLOR_STYLES = {
+            pink: {
+                bg: 'bg-pink-50/90 dark:bg-pink-950/40',
+                border: 'border-pink-200 dark:border-pink-800/70',
+                accent: 'bg-pink-400',
+                badge: 'bg-pink-100 text-pink-800 dark:bg-pink-900/60 dark:text-pink-200',
+                title: 'text-pink-950 dark:text-pink-100',
+                sub: 'text-pink-800/80 dark:text-pink-300/80'
+            },
+            purple: {
+                bg: 'bg-purple-50/90 dark:bg-purple-950/40',
+                border: 'border-purple-200 dark:border-purple-800/70',
+                accent: 'bg-purple-400',
+                badge: 'bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200',
+                title: 'text-purple-950 dark:text-purple-100',
+                sub: 'text-purple-800/80 dark:text-purple-300/80'
+            },
+            sky: {
+                bg: 'bg-sky-50/90 dark:bg-sky-950/40',
+                border: 'border-sky-200 dark:border-sky-800/70',
+                accent: 'bg-sky-400',
+                badge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-200',
+                title: 'text-sky-950 dark:text-sky-100',
+                sub: 'text-sky-800/80 dark:text-sky-300/80'
+            },
+            mint: {
+                bg: 'bg-emerald-50/90 dark:bg-emerald-950/40',
+                border: 'border-emerald-200 dark:border-emerald-800/70',
+                accent: 'bg-emerald-400',
+                badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200',
+                title: 'text-emerald-950 dark:text-emerald-100',
+                sub: 'text-emerald-800/80 dark:text-emerald-300/80'
+            },
+            amber: {
+                bg: 'bg-amber-50/90 dark:bg-amber-950/40',
+                border: 'border-amber-200 dark:border-amber-800/70',
+                accent: 'bg-amber-400',
+                badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200',
+                title: 'text-amber-950 dark:text-amber-100',
+                sub: 'text-amber-800/80 dark:text-amber-300/80'
+            },
+            indigo: {
+                bg: 'bg-indigo-50/90 dark:bg-indigo-950/40',
+                border: 'border-indigo-200 dark:border-indigo-800/70',
+                accent: 'bg-indigo-400',
+                badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200',
+                title: 'text-indigo-950 dark:text-indigo-100',
+                sub: 'text-indigo-800/80 dark:text-indigo-300/80'
+            }
+        };
+
+        // حالة التطبيق
+        let courses = [];
+        let currentFilterDay = 'all';
+        let searchQuery = '';
+
+        // =====================================================================
+        // 2. التهيئة وتحميل البيانات
+        // =====================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadCourses();
+            updateTodayIndicator();
+            renderSchedule();
+            setupEventListeners();
+            lucide.createIcons();
+        });
+
+        function loadCourses() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    courses = JSON.parse(saved);
+                } else {
+                    courses = [...DEFAULT_COURSES];
+                    saveCoursesToStorage();
+                }
+            } catch (error) {
+                console.error('خطأ في قراءة البيانات:', error);
+                courses = [...DEFAULT_COURSES];
+            }
+        }
+
+        function saveCoursesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(courses));
+            } catch (error) {
+                console.error('خطأ في حفظ البيانات:', error);
+            }
+        }
+
+        // معرفة اليوم الحالي بالعربية لتمييزه تلقائياً
+        function getTodayArabicName() {
+            const jsDay = new Date().getDay(); // 0 = الأحد، 1 = الإثنين ... 4 = الخميس
+            const map = {
+                0: 'الأحد',
+                1: 'الإثنين',
+                2: 'الثلاثاء',
+                3: 'الأربعاء',
+                4: 'الخميس',
+                5: 'الجمعة',
+                6: 'السبت'
+            };
+            return map[jsDay];
+        }
+
+        function updateTodayIndicator() {
+            const today = getTodayArabicName();
+            const displayEl = document.getElementById('currentDayDisplay');
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const formattedDate = new Date().toLocaleDateString('ar-SA', options);
+            
+            displayEl.textContent = `اليوم: ${today}`;
+            document.getElementById('printDateSubtitle').textContent = `تاريخ الطباعة: ${formattedDate}`;
+        }
+
+        // =====================================================================
+        // 3. عرض الجدول وبناء البطاقات
+        // =====================================================================
+        function formatTime12Hour(time24) {
+            if (!time24) return '';
+            const [hoursStr, minutes] = time24.split(':');
+            let hours = parseInt(hoursStr, 10);
+            const period = hours >= 12 ? 'م' : 'ص';
+            hours = hours % 12 || 12;
+            return `${hours}:${minutes} ${period}`;
+        }
+
+        function renderSchedule() {
+            const grid = document.getElementById('scheduleGrid');
+            const emptyState = document.getElementById('emptySearchState');
+            const totalCountEl = document.getElementById('totalCoursesCount');
+            
+            grid.innerHTML = '';
+            const todayName = getTodayArabicName();
+
+            // تصفية المواد حسب البحث
+            const filteredCourses = courses.filter(course => {
+                if (!searchQuery) return true;
+                const q = searchQuery.toLowerCase();
+                return (
+                    course.name.toLowerCase().includes(q) ||
+                    (course.code && course.code.toLowerCase().includes(q)) ||
+                    (course.room && course.room.toLowerCase().includes(q)) ||
+                    (course.instructor && course.instructor.toLowerCase().includes(q))
+                );
+            });
+
+            totalCountEl.textContent = `${courses.length} ${courses.length === 1 ? 'مادة' : courses.length === 2 ? 'مادتان' : courses.length <= 10 ? 'مواد' : 'مادة'}`;
+
+            if (filteredCourses.length === 0 && searchQuery !== '') {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            } else {
+                grid.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+            }
+
+            // تحديد الأيام المراد عرضها (حسب الفلتر في الجوال أو الكل)
+            const daysToRender = currentFilterDay === 'all' 
+                ? DAYS_OF_WEEK 
+                : DAYS_OF_WEEK.filter(d => d === currentFilterDay);
+
+            daysToRender.forEach(day => {
+                const isToday = day === todayName;
+                
+                // جلب مواد هذا اليوم وترتيبها تصاعدياً حسب وقت البداية
+                const dayCourses = filteredCourses
+                    .filter(c => c.day === day)
+                    .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+                // إنشاء عمود اليوم
+                const col = document.createElement('div');
+                col.className = `day-column flex flex-col rounded-3xl p-3.5 transition-all border ${
+                    isToday 
+                    ? 'bg-white dark:bg-slate-800/95 border-purple-300 dark:border-purple-600/70 shadow-lg shadow-purple-500/5 ring-1 ring-purple-200 dark:ring-purple-800/50' 
+                    : 'bg-white/70 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-700/60 shadow-sm'
+                }`;
+
+                // ترويسة اليوم
+                col.innerHTML = `
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b ${isToday ? 'border-purple-100 dark:border-purple-800/60' : 'border-slate-100 dark:border-slate-700/60'}">
+                        <div class="flex items-center gap-2">
+                            <h2 class="font-bold text-base ${isToday ? 'text-purple-700 dark:text-purple-300' : 'text-slate-700 dark:text-slate-200'}">
+                                ${day}
+                            </h2>
+                            ${isToday ? `<span class="today-badge px-2 py-0.5 text-[10px] font-bold rounded-full bg-purple-100 dark:bg-purple-900/70 text-purple-700 dark:text-purple-300">اليوم</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs font-medium px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">
+                                ${dayCourses.length}
+                            </span>
+                            <button onclick="openCourseModal('${day}')" title="إضافة مادة ليوم ${day}" class="no-print p-1 rounded-lg text-slate-400 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-slate-700 transition-colors">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="space-y-3 flex-grow min-h-[140px]" id="day-list-${day}">
+                        ${dayCourses.length === 0 ? `
+                            <div class="h-full min-h-[120px] flex flex-col items-center justify-center text-center p-4 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700/70 text-slate-400 dark:text-slate-500">
+                                <i data-lucide="coffee" class="w-5 h-5 mb-1.5 opacity-60"></i>
+                                <span class="text-xs">لا توجد محاضرات</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+
+                grid.appendChild(col);
+
+                // إضافة بطاقات المواد داخل العمود
+                const listContainer = col.querySelector(`#day-list-${day}`);
+                dayCourses.forEach(course => {
+                    const style = COLOR_STYLES[course.color] || COLOR_STYLES.purple;
+                    const card = document.createElement('div');
+                    card.onclick = () => openEditModal(course.id);
+                    card.className = `course-card cursor-pointer relative overflow-hidden rounded-2xl p-3.5 border ${style.bg} ${style.border} group`;
+                    
+                    card.innerHTML = `
+                        <!-- شريط لوني جانبي -->
+                        <div class="absolute right-0 top-0 bottom-0 w-1.5 ${style.accent}"></div>
+                        
+                        <div class="pr-2">
+                            <!-- الوقت ورمز المادة -->
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-lg ${style.badge}">
+                                    <i data-lucide="clock" class="w-3 h-3"></i>
+                                    ${formatTime12Hour(course.startTime)} - ${formatTime12Hour(course.endTime)}
+                                </span>
+                                ${course.code ? `<span class="text-[11px] font-bold tracking-wider uppercase opacity-75 ${style.sub}" dir="ltr">${course.code}</span>` : ''}
+                            </div>
+
+                            <!-- اسم المادة -->
+                            <h3 class="font-bold text-sm sm:text-base leading-snug mb-2 ${style.title} group-hover:underline decoration-2 underline-offset-4">
+                                ${escapeHTML(course.name)}
+                            </h3>
+
+                            <!-- التفاصيل الإضافية (القاعة والأستاذة) -->
+                            <div class="space-y-1 text-xs ${style.sub}">
+                                ${course.room ? `
+                                    <div class="flex items-center gap-1.5">
+                                        <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0 opacity-75"></i>
+                                        <span class="truncate">${escapeHTML(course.room)}</span>
+                                    </div>
+                                ` : ''}
+                                ${course.instructor ? `
+                                    <div class="flex items-center gap-1.5">
+                                        <i data-lucide="user" class="w-3.5 h-3.5 shrink-0 opacity-75"></i>
+                                        <span class="truncate">${escapeHTML(course.instructor)}</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                    listContainer.appendChild(card);
+                });
+            });
+
+            lucide.createIcons();
+        }
+
+        // حماية النصوص من حقن HTML
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag])
+            );
+        }
+
+        // =====================================================================
+        // 4. إدارة النوافذ المنبثقة (إضافة / تعديل / حذف)
+        // =====================================================================
+        function openCourseModal(defaultDay = 'الأحد') {
+            const modal = document.getElementById('courseModal');
+            const content = document.getElementById('courseModalContent');
+            const form = document.getElementById('courseForm');
+            
+            form.reset();
+            document.getElementById('courseId').value = '';
+            document.getElementById('courseDay').value = defaultDay;
+            document.getElementById('courseStartTime').value = '08:00';
+            document.getElementById('courseEndTime').value = '09:50';
+            document.getElementById('modalTitle').querySelector('span:last-child').textContent = 'إضافة مادة جديدة';
+            document.getElementById('deleteCourseBtn').classList.add('hidden');
+            document.getElementById('formErrorMsg').classList.add('hidden');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function openEditModal(courseId) {
+            const course = courses.find(c => c.id === courseId);
+            if (!course) return;
+
+            const modal = document.getElementById('courseModal');
+            const content = document.getElementById('courseModalContent');
+
+            document.getElementById('courseId').value = course.id;
+            document.getElementById('courseName').value = course.name;
+            document.getElementById('courseCode').value = course.code || '';
+            document.getElementById('courseDay').value = course.day;
+            document.getElementById('courseRoom').value = course.room || '';
+            document.getElementById('courseStartTime').value = course.startTime;
+            document.getElementById('courseEndTime').value = course.endTime;
+            document.getElementById('courseInstructor').value = course.instructor || '';
+
+            const colorRadio = document.querySelector(`input[name="courseColor"][value="${course.color}"]`);
+            if (colorRadio) colorRadio.checked = true;
+
+            document.getElementById('modalTitle').querySelector('span:last-child').textContent = 'تعديل بيانات المادة';
+            document.getElementById('deleteCourseBtn').classList.remove('hidden');
+            document.getElementById('formErrorMsg').classList.add('hidden');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeCourseModal() {
+            const modal = document.getElementById('courseModal');
+            const content = document.getElementById('courseModalContent');
+            
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 200);
+        }
+
+        function saveCourse(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('courseId').value;
+            const name = document.getElementById('courseName').value.trim();
+            const code = document.getElementById('courseCode').value.trim();
+            const day = document.getElementById('courseDay').value;
+            const room = document.getElementById('courseRoom').value.trim();
+            const startTime = document.getElementById('courseStartTime').value;
+            const endTime = document.getElementById('courseEndTime').value;
+            const instructor = document.getElementById('courseInstructor').value.trim();
+            const color = document.querySelector('input[name="courseColor"]:checked').value;
+            const errorMsg = document.getElementById('formErrorMsg');
+
+            // التحقق من صحة الوقت
+            if (startTime >= endTime) {
+                errorMsg.textContent = 'يرجى التأكد من أن وقت النهاية بعد وقت البداية.';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            if (id) {
+                // تعديل مادة موجودة
+                const index = courses.findIndex(c => c.id === id);
+                if (index !== -1) {
+                    courses[index] = { id, name, code, day, room, startTime, endTime, instructor, color };
+                    showToast('تم تحديث بيانات المادة بنجاح');
+                }
+            } else {
+                // إضافة مادة جديدة
+                const newCourse = {
+                    id: 'c_' + Date.now(),
+                    name,
+                    code,
+                    day,
+                    room,
+                    startTime,
+                    endTime,
+                    instructor,
+                    color
+                };
+                courses.push(newCourse);
+                showToast('تمت إضافة المادة إلى الجدول');
+            }
+
+            saveCoursesToStorage();
+            renderSchedule();
+            closeCourseModal();
+        }
+
+        function deleteCurrentCourse() {
+            const id = document.getElementById('courseId').value;
+            if (!id) return;
+
+            courses = courses.filter(c => c.id !== id);
+            saveCoursesToStorage();
+            renderSchedule();
+            closeCourseModal();
+            showToast('تم حذف المادة من الجدول');
+        }
+
+        // =====================================================================
+        // 5. البحث، التصفية، الطباعة، والوضع الليلي
+        // =====================================================================
+        function setupEventListeners() {
+            const searchInput = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearSearchBtn');
+
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim();
+                if (searchQuery) {
+                    clearBtn.classList.remove('hidden');
+                } else {
+                    clearBtn.classList.add('hidden');
+                }
+                renderSchedule();
+            });
+
+            clearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                searchQuery = '';
+                clearBtn.classList.add('hidden');
+                renderSchedule();
+            });
+
+            // إغلاق النوافذ عند النقر خارجها
+            document.getElementById('courseModal').addEventListener('click', (e) => {
+                if (e.target.id === 'courseModal') closeCourseModal();
+            });
+            document.getElementById('resetModal').addEventListener('click', (e) => {
+                if (e.target.id === 'resetModal') closeResetModal();
+            });
+        }
+
+        function filterByDay(day) {
+            currentFilterDay = day;
+            
+            // تحديث أزرار التصفية في الجوال
+            document.querySelectorAll('.day-filter-btn').forEach(btn => {
+                if (btn.dataset.day === day) {
+                    btn.classList.remove('bg-slate-100', 'dark:bg-slate-700', 'text-slate-600', 'dark:text-slate-300');
+                    btn.classList.add('bg-purple-600', 'text-white');
+                } else {
+                    btn.classList.add('bg-slate-100', 'dark:bg-slate-700', 'text-slate-600', 'dark:text-slate-300');
+                    btn.classList.remove('bg-purple-600', 'text-white');
+                }
+            });
+
+            renderSchedule();
+        }
+
+        function printSchedule() {
+            // التأكد من عرض جميع الأيام قبل الطباعة
+            const prevFilter = currentFilterDay;
+            currentFilterDay = 'all';
+            renderSchedule();
+            
+            setTimeout(() => {
+                window.print();
+                currentFilterDay = prevFilter;
+                renderSchedule();
+            }, 150);
+        }
+
+        // إدارة استعادة البيانات الافتراضية
+        function openResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetData() {
+            courses = [...DEFAULT_COURSES];
+            saveCoursesToStorage();
+            renderSchedule();
+            closeResetModal();
+            showToast('تمت استعادة الجدول الافتراضي بنجاح');
+        }
+
+        // إدارة الوضع الليلي والنهاري
+        function initTheme() {
+            const savedTheme = localStorage.getItem(THEME_KEY);
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                updateThemeIcon(true);
+            } else {
+                document.documentElement.classList.remove('dark');
+                updateThemeIcon(false);
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            updateThemeIcon(isDark);
+        }
+
+        function updateThemeIcon(isDark) {
+            const icon = document.getElementById('themeIcon');
+            if (icon) {
+                icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+                lucide.createIcons();
+            }
+        }
+
+        // إظهار الإشعار المنبثق
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toastMessage');
+            
+            msgEl.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
